@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import {
   markLoveResetDismissed,
   markLoveResetSlideShownThisSession,
@@ -11,6 +12,7 @@ const SCROLL_FRACTION = 0.5;
 const TIMER_MS = 45_000;
 
 export function LoveResetSlideIn() {
+  const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
   const [entered, setEntered] = useState(false);
@@ -29,6 +31,11 @@ export function LoveResetSlideIn() {
 
   useEffect(() => {
     if (!mounted) return;
+    if (pathname === "/begin") {
+      setOpen(false);
+      setEntered(false);
+      return;
+    }
     if (shouldSuppressLoveResetSlide()) return;
 
     let disarmed = false;
@@ -76,7 +83,7 @@ export function LoveResetSlideIn() {
     return () => {
       disarm();
     };
-  }, [mounted]);
+  }, [mounted, pathname]);
 
   const close = () => {
     setEntered(false);
@@ -84,7 +91,7 @@ export function LoveResetSlideIn() {
     window.setTimeout(() => setOpen(false), reducedMotion ? 0 : 380);
   };
 
-  if (!open) return null;
+  if (pathname === "/begin" || !open) return null;
 
   return (
     <div

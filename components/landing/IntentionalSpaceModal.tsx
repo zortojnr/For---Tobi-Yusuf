@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 const SESSION_KEY = "tobi_intentional_space_shown";
 
@@ -19,10 +20,16 @@ function markShown(): void {
 }
 
 export function IntentionalSpaceModal() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    if (pathname === "/begin") {
+      setOpen(false);
+      setVisible(false);
+      return;
+    }
     if (new Date() >= new Date("2026-07-06T00:00:00Z")) return;
     if (hasBeenShown()) return;
     const t = window.setTimeout(() => {
@@ -31,14 +38,14 @@ export function IntentionalSpaceModal() {
       requestAnimationFrame(() => setVisible(true));
     }, 2000);
     return () => window.clearTimeout(t);
-  }, []);
+  }, [pathname]);
 
   const close = () => {
     setVisible(false);
     window.setTimeout(() => setOpen(false), 380);
   };
 
-  if (!open) return null;
+  if (pathname === "/begin" || !open) return null;
 
   return (
     <div
